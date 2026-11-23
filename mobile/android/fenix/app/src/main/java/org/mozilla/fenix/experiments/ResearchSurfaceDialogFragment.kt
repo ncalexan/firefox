@@ -10,27 +10,48 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.compose.content
-import androidx.navigation.fragment.navArgs
+import mozilla.components.service.nimbus.messaging.Message
+import org.mozilla.fenix.HomeActivity
 import org.mozilla.fenix.R
 import org.mozilla.fenix.experiments.view.ResearchSurfaceSurvey
+import org.mozilla.fenix.ext.requireComponents
+import org.mozilla.fenix.messaging.DefaultMessageController
+import org.mozilla.fenix.messaging.FenixMessageSurfaceId
+import org.mozilla.fenix.messaging.MessageController
+import org.mozilla.fenix.messaging.MessageFragmentFeature
+import org.mozilla.fenix.messaging.MessageFragmentFeature.Companion.getMessageIdFromArgs
 import org.mozilla.fenix.theme.FirefoxTheme
 
-/** Dialog displaying the fullscreen research surface message. */
+/**
+ * Dialog displaying the fullscreen research surface message.
+ *
+ * The dialog displays the message to show for the [FenixMessageSurfaceId.SURVEY] surface. It is shown and dismissed by
+ * a [MessageFragmentFeature] and it does not dismiss itself.
+ */
 class ResearchSurfaceDialogFragment : DialogFragment() {
-    private val args by navArgs<ResearchSurfaceDialogFragmentArgs>()
-    private lateinit var bundleArgs: Bundle
+    private val messageController by lazy {
+        DefaultMessageController(
+            appStore = requireComponents.appStore,
+            messagingController = requireComponents.nimbus.messaging,
+            processIntent = { intent -> intent?.let { (activity as? HomeActivity)?.processIntent(it) } },
+        )
+    }
 
-    /** A callback to trigger the 'Take Survey' button of the dialog. */
-    var onAccept: () -> Unit = {}
-
-    /** A callback to trigger the 'No Thanks' button of the dialog. */
-    var onDismiss: () -> Unit = {}
+    private val message: Message? by lazy {
+        requireComponents.appStore.state.messaging.messageToShow[FenixMessageSurfaceId.SURVEY]?.takeIf {
+            it.id == getMessageIdFromArgs()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NO_TITLE, R.style.ResearchSurfaceDialogStyle)
+        isCancelable = false
 
-        bundleArgs = args.toBundle()
+        val message = message
+        if (message != null && savedInstanceState == null) {
+            messageController.onMessageDisplayed(message.id)
+        }
     }
 
     override fun onDestroy() {
@@ -43,56 +64,22 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ) = content {
-        val messageText = bundleArgs.getString(KEY_MESSAGE_TEXT) ?: getString(R.string.nimbus_survey_message_text)
-        val acceptButtonText =
-            bundleArgs.getString(KEY_ACCEPT_BUTTON_TEXT) ?: getString(R.string.preferences_take_survey)
-        val dismissButtonText =
-            bundleArgs.getString(KEY_DISMISS_BUTTON_TEXT) ?: getString(R.string.preferences_not_take_survey)
-
-        FirefoxTheme {
-            ResearchSurfaceSurvey(
-                messageText = messageText,
-                onAcceptButtonText = acceptButtonText,
-                onDismissButtonText = dismissButtonText,
-                onDismiss = {
-                    onDismiss()
-                    dismiss()
-                },
-                onAccept = {
-                    onAccept()
-                    dismiss()
-                },
-            )
-        }
-    }
-
-    companion object {
-        /** A builder method for creating a [ResearchSurfaceDialogFragment] */
-        fun newInstance(
-            keyMessageText: String?,
-            keyAcceptButtonText: String?,
-            keyDismissButtonText: String?,
-        ): ResearchSurfaceDialogFragment {
-            val fragment = ResearchSurfaceDialogFragment()
-            val arguments = fragment.arguments ?: Bundle()
-
-            with(arguments) {
-                putString(KEY_MESSAGE_TEXT, keyMessageText)
-
-                putString(KEY_ACCEPT_BUTTON_TEXT, keyAcceptButtonText)
-
-                putString(KEY_DISMISS_BUTTON_TEXT, keyDismissButtonText)
+        message?.let {
+            FirefoxTheme {
+                ResearchSurfaceSurvey(
+                    messageText = it.text,
+                    onAcceptButtonText = it.buttonLabel ?: getString(R.string.preferences_take_survey),
+                    onDismissButtonText = getString(R.string.preferences_not_take_survey),
+                    onDismiss = { messageController.onMessageDismissed(it.id) },
+                    onAccept = {
+                        messageController.onMessagePressed(
+                            it.id,
+                            MessageController.ActionName.PRIMARY_BUTTON,
+                            it.messageAction,
+                        )
+                    },
+                )
             }
-
-            fragment.arguments = arguments
-            fragment.isCancelable = false
-
-            return fragment
         }
-
-        private const val KEY_MESSAGE_TEXT = "KEY_MESSAGE_TEXT"
-        private const val KEY_ACCEPT_BUTTON_TEXT = "KEY_ACCEPT_BUTTON_TEXT"
-        private const val KEY_DISMISS_BUTTON_TEXT = "KEY_DISMISS_BUTTON_TEXT"
-        const val FRAGMENT_TAG = "MOZAC_RESEARCH_SURFACE_DIALOG_FRAGMENT"
     }
 }
