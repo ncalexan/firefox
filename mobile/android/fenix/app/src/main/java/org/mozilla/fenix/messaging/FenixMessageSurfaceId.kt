@@ -20,4 +20,10 @@ object FenixMessageSurfaceId {
 
     /** An informational card in VPN settings. */
     const val SETTINGS_VPN = "settings_vpn"
+
+    /** A bottom sheet over the browser. */
+    const val BOTTOM_SHEET_BROWSER = "bottom_sheet_browser"
+
+    /** A bottom sheet over the homepage. */
+    const val BOTTOM_SHEET_HOMESCREEN = "bottom_sheet_homescreen"
 }

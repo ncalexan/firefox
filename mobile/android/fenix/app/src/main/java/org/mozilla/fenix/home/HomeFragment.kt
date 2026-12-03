@@ -172,6 +172,8 @@ import org.mozilla.fenix.ipprotection.store.Surface as IPProtectionSurface
 import org.mozilla.fenix.ipprotection.ui.IPProtectionBottomSheetFragment
 import org.mozilla.fenix.messaging.DefaultMessageController
 import org.mozilla.fenix.messaging.FenixMessageSurfaceId
+import org.mozilla.fenix.messaging.MessageBottomSheetFragment
+import org.mozilla.fenix.messaging.MessageFragmentFeature
 import org.mozilla.fenix.messaging.MessagingFeature
 import org.mozilla.fenix.messaging.MicrosurveyMessageController
 import org.mozilla.fenix.microsurvey.ui.MicrosurveyRequestPrompt
@@ -295,6 +297,8 @@ class HomeFragment : Fragment(), UserInteractionHandler, OnLongPressedListener {
     @VisibleForTesting internal val messagingFeatureHomescreen = ViewBoundFeatureWrapper<MessagingFeature>()
 
     @VisibleForTesting internal val messagingFeatureMicrosurvey = ViewBoundFeatureWrapper<MessagingFeature>()
+
+    private val bottomSheetMessageFeature = ViewBoundFeatureWrapper<MessageFragmentFeature>()
 
     private val recentTabsListFeature = ViewBoundFeatureWrapper<RecentTabsListFeature>()
     private val recentSyncedTabFeature = ViewBoundFeatureWrapper<RecentSyncedTabFeature>()
@@ -515,10 +519,24 @@ class HomeFragment : Fragment(), UserInteractionHandler, OnLongPressedListener {
             val messagingFeature =
                 MessagingFeature(
                     appStore = requireComponents.appStore,
-                    surfaces = listOf(FenixMessageSurfaceId.HOMESCREEN),
+                    surfaces = listOf(FenixMessageSurfaceId.HOMESCREEN, FenixMessageSurfaceId.BOTTOM_SHEET_HOMESCREEN),
                 )
             messagingFeatureHomescreen.set(
                 feature = messagingFeature,
+                owner = viewLifecycleOwner,
+                view = view,
+            )
+
+            bottomSheetMessageFeature.set(
+                feature =
+                    MessageFragmentFeature(
+                        appStore = requireComponents.appStore,
+                        surface = FenixMessageSurfaceId.BOTTOM_SHEET_HOMESCREEN,
+                        fragmentManager = childFragmentManager,
+                        createDialog = {
+                            MessageBottomSheetFragment.newInstance(FenixMessageSurfaceId.BOTTOM_SHEET_HOMESCREEN)
+                        },
+                    ),
                 owner = viewLifecycleOwner,
                 view = view,
             )

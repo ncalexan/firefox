@@ -140,6 +140,8 @@ import:
               - survey
               - microsurvey
               - settings_vpn
+              - bottom_sheet_browser
+              - bottom_sheet_homescreen
 
         - channel: developer
           value:

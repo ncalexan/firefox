@@ -234,6 +234,8 @@ import org.mozilla.fenix.ext.secure
 import org.mozilla.fenix.ext.tabClosedUndoMessage
 import org.mozilla.fenix.ipprotection.recordProxyUnavailable
 import org.mozilla.fenix.messaging.FenixMessageSurfaceId
+import org.mozilla.fenix.messaging.MessageBottomSheetFragment
+import org.mozilla.fenix.messaging.MessageFragmentFeature
 import org.mozilla.fenix.messaging.MessagingFeature
 import org.mozilla.fenix.messaging.MicrosurveyMessageController
 import org.mozilla.fenix.microsurvey.ui.MicrosurveyRequestPrompt
@@ -320,6 +322,9 @@ abstract class BaseBrowserFragment :
     private val tabReloadCoverFeature = ViewBoundFeatureWrapper<TabReloadCoverFeature>()
 
     @VisibleForTesting internal val messagingFeatureMicrosurvey = ViewBoundFeatureWrapper<MessagingFeature>()
+
+    private val messagingFeatureBottomSheet = ViewBoundFeatureWrapper<MessagingFeature>()
+    private val bottomSheetMessageFeature = ViewBoundFeatureWrapper<MessageFragmentFeature>()
 
     private val sessionFeature = ViewBoundFeatureWrapper<SessionFeature>()
     private val lastTabFeature = ViewBoundFeatureWrapper<LastTabFeature>()
@@ -1527,6 +1532,7 @@ abstract class BaseBrowserFragment :
 
         initPdfTools(context = context, rootView = view)
         initializeMicrosurveyFeature(context)
+        initializeBottomSheetMessageFeature(context)
     }
 
     private fun initPdfTools(context: Context, rootView: View) {
@@ -1979,6 +1985,38 @@ abstract class BaseBrowserFragment :
                         }
                 ),
             )
+    }
+
+    private fun initializeBottomSheetMessageFeature(context: Context) {
+        if (!context.components.settings.isExperimentationEnabled || customTabSessionId != null) {
+            return
+        }
+
+        val messagingFeature =
+            MessagingFeature(
+                appStore = requireComponents.appStore,
+                surfaces = listOf(FenixMessageSurfaceId.BOTTOM_SHEET_BROWSER),
+            )
+        messagingFeatureBottomSheet.set(
+            feature = messagingFeature,
+            owner = viewLifecycleOwner,
+            view = binding.root,
+        )
+        viewLifecycleOwner.lifecycle.addObserver(messagingFeature)
+
+        bottomSheetMessageFeature.set(
+            feature =
+                MessageFragmentFeature(
+                    appStore = requireComponents.appStore,
+                    surface = FenixMessageSurfaceId.BOTTOM_SHEET_BROWSER,
+                    fragmentManager = childFragmentManager,
+                    createDialog = {
+                        MessageBottomSheetFragment.newInstance(FenixMessageSurfaceId.BOTTOM_SHEET_BROWSER)
+                    },
+                ),
+            owner = viewLifecycleOwner,
+            view = binding.root,
+        )
     }
 
     @VisibleForTesting
