@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.compose.content
 import mozilla.components.service.nimbus.messaging.Message
+import mozilla.components.service.nimbus.messaging.MessageContent
 import org.mozilla.fenix.HomeActivity
 import org.mozilla.fenix.R
 import org.mozilla.fenix.experiments.view.ResearchSurfaceSurvey
@@ -20,6 +21,8 @@ import org.mozilla.fenix.messaging.FenixMessageSurfaceId
 import org.mozilla.fenix.messaging.MessageController
 import org.mozilla.fenix.messaging.MessageFragmentFeature
 import org.mozilla.fenix.messaging.MessageFragmentFeature.Companion.getMessageIdFromArgs
+import org.mozilla.fenix.messaging.toOnboardingPageState
+import org.mozilla.fenix.onboarding.continuous.CardContent
 import org.mozilla.fenix.theme.FirefoxTheme
 
 /**
@@ -45,10 +48,17 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NO_TITLE, R.style.ResearchSurfaceDialogStyle)
-        isCancelable = false
 
         val message = message
+        val style =
+            when (message?.content) {
+                MessageContent.ONBOARDING_CARD -> R.style.OnboardingCardDialogStyle
+                MessageContent.DEFAULT,
+                null -> R.style.ResearchSurfaceDialogStyle
+            }
+        setStyle(STYLE_NO_TITLE, style)
+        isCancelable = false
+
         if (message != null && savedInstanceState == null) {
             messageController.onMessageDisplayed(message.id)
         }
@@ -66,19 +76,31 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
     ) = content {
         message?.let {
             FirefoxTheme {
-                ResearchSurfaceSurvey(
-                    messageText = it.text,
-                    onAcceptButtonText = it.buttonLabel ?: getString(R.string.preferences_take_survey),
-                    onDismissButtonText = getString(R.string.preferences_not_take_survey),
-                    onDismiss = { messageController.onMessageDismissed(it.id) },
-                    onAccept = {
-                        messageController.onMessagePressed(
-                            it.id,
-                            MessageController.ActionName.PRIMARY_BUTTON,
-                            it.messageAction,
+                when (it.content) {
+                    MessageContent.DEFAULT ->
+                        ResearchSurfaceSurvey(
+                            messageText = it.text,
+                            onAcceptButtonText = it.buttonLabel ?: getString(R.string.preferences_take_survey),
+                            onDismissButtonText = getString(R.string.preferences_not_take_survey),
+                            onDismiss = { messageController.onMessageDismissed(it.id) },
+                            onAccept = {
+                                messageController.onMessagePressed(
+                                    it.id,
+                                    MessageController.ActionName.PRIMARY_BUTTON,
+                                    it.messageAction,
+                                )
+                            },
                         )
-                    },
-                )
+
+                    MessageContent.ONBOARDING_CARD ->
+                        it.toOnboardingPageState(messageController)?.let { pageState ->
+                            CardContent(
+                                pageState = pageState,
+                                onCloseButtonClicked = { messageController.onMessageDismissed(it.id) },
+                                removeDialogView = {},
+                            )
+                        }
+                }
             }
         }
     }

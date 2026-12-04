@@ -59,6 +59,9 @@ data class Message(
     val content: MessageContent
         get() = data.content
 
+    val onboardingCard: OnboardingCardConfig?
+        get() = data.onboardingCardConfig
+
     val messageAction: MessageAction
         get() = MessageAction(action = data.action, actionParams = data.actionParams)
 

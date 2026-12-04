@@ -134,6 +134,10 @@ objects:
         description: >
           The layout that the surface uses to show this message. Each surface supports only some layouts.
         default: default
+      onboarding-card-config:
+        type: Option<OnboardingCardConfig>
+        description: Configuration data for a message with the `onboarding-card` content.
+        default: null
       is-control:
         type: Boolean
         description: Indicates if this message is the control message, if true shouldn't be displayed
@@ -251,6 +255,30 @@ objects:
         type: Text
         description: The text for the answer.
         default: "" # This should never be defaulted.
+  OnboardingCardConfig:
+    description: >
+      Attributes of a message with the `onboarding-card` content. The card shows the `title`, the `text` and a
+      primary button with the `button-label` and the `action` of the message.
+    fields:
+      image:
+        type: Image
+        description: The image shown in the card.
+        default: mozac_service_nimbus_messaging_default_image # This should never be defaulted.
+      secondary-button-label:
+        type: Option<Text>
+        description: The text on the secondary button. If no text is present, there is no secondary button.
+        default: null
+      secondary-button-action:
+        type: Option<ActionName>
+        description: >
+          The action of the secondary button, which is resolved with the `actions` table. If no action is present, the
+          secondary button dismisses the message.
+        default: null
+      secondary-button-action-params:
+        type: Map<String, String>
+        description: >
+          A string map containing query parameters that will be appended to the URL of the secondary button action.
+        default: {}
   SettingsVpnMessageConfig:
     description: Formatting config & options for the VPN settings message.
     fields:
@@ -266,6 +294,8 @@ enums:
     variants:
       default:
         description: The built-in layout of the surface.
+      onboarding-card:
+        description: A continuous onboarding card. Configure it with `onboarding-card-config`.
   ControlMessageBehavior:
     description: An enum to influence what should be displayed when a control message is selected.
     variants:
