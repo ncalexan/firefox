@@ -56,6 +56,9 @@ data class Message(
     val microsurvey: MicrosurveyConfig?
         get() = data.microsurveyConfig
 
+    val content: MessageContent
+        get() = data.content
+
     val messageAction: MessageAction
         get() = MessageAction(action = data.action, actionParams = data.actionParams)
 

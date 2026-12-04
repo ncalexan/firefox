@@ -129,6 +129,11 @@ objects:
         type: Option<SettingsVpnMessageConfig>
         description: Optional configuration data for the settings VPN message.
         default: null
+      content:
+        type: MessageContent
+        description: >
+          The layout that the surface uses to show this message. Each surface supports only some layouts.
+        default: default
       is-control:
         type: Boolean
         description: Indicates if this message is the control message, if true shouldn't be displayed
@@ -256,6 +261,11 @@ objects:
           The arguments are defined in the nimbus messages and substituted programmatically in the VpnSettingsMessage.
         default: []
 enums:
+  MessageContent:
+    description: The layouts that a surface can use to show a message.
+    variants:
+      default:
+        description: The built-in layout of the surface.
   ControlMessageBehavior:
     description: An enum to influence what should be displayed when a control message is selected.
     variants:
