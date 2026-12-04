@@ -88,8 +88,15 @@ fun ContinuousOnboardingScreen(
     }
 }
 
+/**
+ * The card shown in a continuous onboarding dialog.
+ *
+ * @param pageState The state of the onboarding page.
+ * @param onCloseButtonClicked Executes when the close button is clicked.
+ * @param removeDialogView Executes after the close button or a button of the page is clicked.
+ */
 @Composable
-private fun CardContent(
+internal fun CardContent(
     pageState: OnboardingPageState,
     onCloseButtonClicked: () -> Unit,
     removeDialogView: () -> Unit,
