@@ -9,6 +9,7 @@ import mozilla.components.service.nimbus.messaging.MessageAction
 import mozilla.components.service.nimbus.messaging.MessageContent
 import mozilla.components.service.nimbus.messaging.MessageData
 import mozilla.components.service.nimbus.messaging.OnboardingCardConfig
+import mozilla.components.service.nimbus.messaging.OnboardingCardTouConfig
 import mozilla.components.service.nimbus.messaging.StyleData
 import mozilla.components.support.test.robolectric.testContext
 import org.junit.Assert.assertEquals
@@ -19,6 +20,7 @@ import org.junit.runner.RunWith
 import org.mozilla.experiments.nimbus.NullVariables
 import org.mozilla.experiments.nimbus.StringHolder
 import org.mozilla.fenix.R
+import org.mozilla.fenix.onboarding.view.OnboardingTermsOfService
 import org.robolectric.RobolectricTestRunner
 
 private const val ID = "onboarding-card-id"
@@ -124,7 +126,122 @@ class OnboardingCardMessageTest {
         )
     }
 
-    private fun createTestMessage(onboardingCardConfig: OnboardingCardConfig?) =
+    @Test
+    fun `WHEN the message has no terms of service configuration THEN the terms of service mappings return null`() {
+        val message = createTestMessage(onboardingCardConfig = null)
+
+        assertNull(message.toTermsOfServicePageState(messageController))
+        assertNull(message.toTermsOfServiceEventHandler(messageController))
+    }
+
+    @Test
+    fun `WHEN the message has a terms of service configuration THEN toTermsOfServicePageState returns the page state`() {
+        val message = createTestMessage(onboardingCardConfig = null, onboardingCardTouConfig = touConfig())
+
+        val pageState = message.toTermsOfServicePageState(messageController)!!
+
+        assertEquals(R.drawable.nova_onboarding_tou, pageState.imageRes)
+        assertEquals("title", pageState.title)
+        assertEquals("text", pageState.description)
+        assertEquals("primary label", pageState.primaryButton.text)
+        assertNull(pageState.secondaryButton)
+        assertEquals(
+            OnboardingTermsOfService(
+                subheaderOneText = "subheader",
+                lineOneText = "line one %1${'$'}s",
+                lineOneLinkText = "link one",
+                lineOneLinkUrl = "",
+                lineTwoText = "line two %1${'$'}s",
+                lineTwoLinkText = "link two",
+                lineTwoLinkUrl = "",
+                lineThreeText = "line three %1${'$'}s",
+                lineThreeLinkText = "link three",
+            ),
+            pageState.termsOfService,
+        )
+        assertEquals(emptyList<Call>(), messageController.calls)
+    }
+
+    @Test
+    fun `WHEN the terms of service primary button is clicked THEN the message action is pressed`() {
+        val message = createTestMessage(onboardingCardConfig = null, onboardingCardTouConfig = touConfig())
+
+        message.toTermsOfServicePageState(messageController)!!.primaryButton.onClick()
+
+        assertEquals(
+            listOf(Call.Pressed(ID, "primary_button", "OPEN_URL", mapOf("url" to "https://example.com"))),
+            messageController.calls,
+        )
+    }
+
+    @Test
+    fun `WHEN the terms of service links have actions and are clicked THEN the link actions are pressed`() {
+        val message =
+            createTestMessage(
+                onboardingCardConfig = null,
+                onboardingCardTouConfig =
+                    touConfig(
+                        lineOneLinkAction = "OPEN_SETTINGS",
+                        lineOneLinkActionParams = mapOf("section" to "one"),
+                        lineTwoLinkAction = "OPEN_SETTINGS_PRIVACY",
+                        lineThreeLinkAction = "OPEN_SETTINGS",
+                        lineThreeLinkActionParams = mapOf("section" to "three"),
+                    ),
+            )
+
+        val eventHandler = message.toTermsOfServiceEventHandler(messageController)!!
+        eventHandler.onTermsOfServiceLinkClicked("")
+        eventHandler.onPrivacyNoticeLinkClicked("")
+        eventHandler.onManagePrivacyPreferencesLinkClicked()
+
+        assertEquals(
+            listOf(
+                Call.Pressed(ID, "learn_more_link", "OPEN_SETTINGS", mapOf("section" to "one")),
+                Call.Pressed(ID, "learn_more_link", "OPEN_SETTINGS_PRIVACY", emptyMap()),
+                Call.Pressed(ID, "learn_more_link", "OPEN_SETTINGS", mapOf("section" to "three")),
+            ),
+            messageController.calls,
+        )
+    }
+
+    @Test
+    fun `WHEN the terms of service links have no actions and are clicked THEN nothing is pressed`() {
+        val message = createTestMessage(onboardingCardConfig = null, onboardingCardTouConfig = touConfig())
+
+        val eventHandler = message.toTermsOfServiceEventHandler(messageController)!!
+        eventHandler.onTermsOfServiceLinkClicked("")
+        eventHandler.onPrivacyNoticeLinkClicked("")
+        eventHandler.onManagePrivacyPreferencesLinkClicked()
+
+        assertEquals(emptyList<Call>(), messageController.calls)
+    }
+
+    private fun touConfig(
+        lineOneLinkAction: String? = null,
+        lineOneLinkActionParams: Map<String, String> = emptyMap(),
+        lineTwoLinkAction: String? = null,
+        lineThreeLinkAction: String? = null,
+        lineThreeLinkActionParams: Map<String, String> = emptyMap(),
+    ) =
+        OnboardingCardTouConfig(
+            subheaderText = StringHolder(null, "subheader"),
+            lineOneText = StringHolder(null, "line one %1${'$'}s"),
+            lineOneLinkText = StringHolder(null, "link one"),
+            lineOneLinkAction = lineOneLinkAction,
+            lineOneLinkActionParams = lineOneLinkActionParams,
+            lineTwoText = StringHolder(null, "line two %1${'$'}s"),
+            lineTwoLinkText = StringHolder(null, "link two"),
+            lineTwoLinkAction = lineTwoLinkAction,
+            lineThreeText = StringHolder(null, "line three %1${'$'}s"),
+            lineThreeLinkText = StringHolder(null, "link three"),
+            lineThreeLinkAction = lineThreeLinkAction,
+            lineThreeLinkActionParams = lineThreeLinkActionParams,
+        )
+
+    private fun createTestMessage(
+        onboardingCardConfig: OnboardingCardConfig?,
+        onboardingCardTouConfig: OnboardingCardTouConfig? = null,
+    ) =
         Message(
             id = ID,
             data =
@@ -136,6 +253,7 @@ class OnboardingCardMessageTest {
                     actionParams = mapOf("url" to "https://example.com"),
                     content = MessageContent.ONBOARDING_CARD,
                     onboardingCardConfig = onboardingCardConfig,
+                    onboardingCardTouConfig = onboardingCardTouConfig,
                 ),
             action = "OPEN_URL",
             style = StyleData(),

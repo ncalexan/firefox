@@ -8,6 +8,13 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.compose.content
 import mozilla.components.service.nimbus.messaging.Message
@@ -22,7 +29,10 @@ import org.mozilla.fenix.messaging.MessageController
 import org.mozilla.fenix.messaging.MessageFragmentFeature
 import org.mozilla.fenix.messaging.MessageFragmentFeature.Companion.getMessageIdFromArgs
 import org.mozilla.fenix.messaging.toOnboardingPageState
+import org.mozilla.fenix.messaging.toTermsOfServiceEventHandler
+import org.mozilla.fenix.messaging.toTermsOfServicePageState
 import org.mozilla.fenix.onboarding.continuous.CardContent
+import org.mozilla.fenix.onboarding.view.TermsOfServiceOnboardingPage
 import org.mozilla.fenix.theme.FirefoxTheme
 
 /**
@@ -54,6 +64,7 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
             when (message?.content) {
                 MessageContent.ONBOARDING_CARD -> R.style.OnboardingCardDialogStyle
                 MessageContent.DEFAULT,
+                MessageContent.ONBOARDING_CARD_TOU,
                 null -> R.style.ResearchSurfaceDialogStyle
             }
         setStyle(STYLE_NO_TITLE, style)
@@ -100,8 +111,26 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
                                 removeDialogView = {},
                             )
                         }
+
+                    MessageContent.ONBOARDING_CARD_TOU -> {
+                        val pageState = it.toTermsOfServicePageState(messageController)
+                        val eventHandler = it.toTermsOfServiceEventHandler(messageController)
+                        if (pageState != null && eventHandler != null) {
+                            FullscreenOnboardingPage { TermsOfServiceOnboardingPage(pageState, eventHandler) }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FullscreenOnboardingPage(page: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxSize().systemBarsPadding().padding(FirefoxTheme.layout.space.static200),
+        contentAlignment = Alignment.Center,
+    ) {
+        page()
     }
 }

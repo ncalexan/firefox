@@ -138,6 +138,10 @@ objects:
         type: Option<OnboardingCardConfig>
         description: Configuration data for a message with the `onboarding-card` content.
         default: null
+      onboarding-card-tou-config:
+        type: Option<OnboardingCardTouConfig>
+        description: Configuration data for a message with the `onboarding-card-tou` content.
+        default: null
       is-control:
         type: Boolean
         description: Indicates if this message is the control message, if true shouldn't be displayed
@@ -279,6 +283,72 @@ objects:
         description: >
           A string map containing query parameters that will be appended to the URL of the secondary button action.
         default: {}
+  OnboardingCardTouConfig:
+    description: >
+      Attributes of a message with the `onboarding-card-tou` content. The card shows the `title`, three lines of text
+      with a link each, and a primary button with the `button-label` and the `action` of the message.
+    fields:
+      subheader-text:
+        type: Option<Text>
+        description: The text below the title. If no text is present, there is no subheader.
+        default: null
+      line-one-text:
+        type: Text
+        description: The text of line one. The first placeholder is replaced with `line-one-link-text`.
+        default: "" # This should never be defaulted.
+      line-one-link-text:
+        type: Text
+        description: The text of the link of line one.
+        default: "" # This should never be defaulted.
+      line-one-link-action:
+        type: Option<ActionName>
+        description: >
+          The action of the link of line one, which is resolved with the `actions` table. If no action is present, the
+          link does nothing.
+        default: null
+      line-one-link-action-params:
+        type: Map<String, String>
+        description: >
+          A string map containing query parameters that will be appended to the URL of the link action of line one.
+        default: {}
+      line-two-text:
+        type: Text
+        description: The text of line two. The first placeholder is replaced with `line-two-link-text`.
+        default: "" # This should never be defaulted.
+      line-two-link-text:
+        type: Text
+        description: The text of the link of line two.
+        default: "" # This should never be defaulted.
+      line-two-link-action:
+        type: Option<ActionName>
+        description: >
+          The action of the link of line two, which is resolved with the `actions` table. If no action is present, the
+          link does nothing.
+        default: null
+      line-two-link-action-params:
+        type: Map<String, String>
+        description: >
+          A string map containing query parameters that will be appended to the URL of the link action of line two.
+        default: {}
+      line-three-text:
+        type: Text
+        description: The text of line three. The first placeholder is replaced with `line-three-link-text`.
+        default: "" # This should never be defaulted.
+      line-three-link-text:
+        type: Text
+        description: The text of the link of line three.
+        default: "" # This should never be defaulted.
+      line-three-link-action:
+        type: Option<ActionName>
+        description: >
+          The action of the link of line three, which is resolved with the `actions` table. If no action is present, the
+          link does nothing.
+        default: null
+      line-three-link-action-params:
+        type: Map<String, String>
+        description: >
+          A string map containing query parameters that will be appended to the URL of the link action of line three.
+        default: {}
   SettingsVpnMessageConfig:
     description: Formatting config & options for the VPN settings message.
     fields:
@@ -296,6 +366,8 @@ enums:
         description: The built-in layout of the surface.
       onboarding-card:
         description: A continuous onboarding card. Configure it with `onboarding-card-config`.
+      onboarding-card-tou:
+        description: A terms of service onboarding card. Configure it with `onboarding-card-tou-config`.
   ControlMessageBehavior:
     description: An enum to influence what should be displayed when a control message is selected.
     variants:
