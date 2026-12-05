@@ -142,6 +142,10 @@ objects:
         type: Option<OnboardingCardTouConfig>
         description: Configuration data for a message with the `onboarding-card-tou` content.
         default: null
+      onboarding-card-marketing-config:
+        type: Option<OnboardingCardMarketingConfig>
+        description: Configuration data for a message with the `onboarding-card-marketing` content.
+        default: null
       is-control:
         type: Boolean
         description: Indicates if this message is the control message, if true shouldn't be displayed
@@ -349,6 +353,64 @@ objects:
         description: >
           A string map containing query parameters that will be appended to the URL of the link action of line three.
         default: {}
+  OnboardingCardMarketingConfig:
+    description: >
+      Attributes of a message with the `onboarding-card-marketing` content. The card shows the `title`, an image, the
+      body lines and a primary button with the `button-label` and the `action` of the message.
+    fields:
+      image:
+        type: Image
+        description: The image shown in the card.
+        default: mozac_service_nimbus_messaging_default_image # This should never be defaulted.
+      variant:
+        type: OnboardingCardMarketingVariant
+        description: The variant of the marketing card.
+        default: default
+      body-line-one-text:
+        type: Text
+        description: The text of body line one. The first placeholder is replaced with `body-line-one-link-text`.
+        default: "" # This should never be defaulted.
+      body-line-one-link-text:
+        type: Text
+        description: The text of the link of body line one.
+        default: "" # This should never be defaulted.
+      body-line-one-link-action:
+        type: Option<ActionName>
+        description: >
+          The action of the link of body line one, which is resolved with the `actions` table. If no action is present,
+          the link does nothing.
+        default: null
+      body-line-one-link-action-params:
+        type: Map<String, String>
+        description: >
+          A string map containing query parameters that will be appended to the URL of the link action of body line
+          one.
+        default: {}
+      body-line-two-text:
+        type: Option<Text>
+        description: The text of body line two. The `treatment-c` variant shows it, if `body-line-three-text` is present.
+        default: null
+      body-line-three-text:
+        type: Option<Text>
+        description: The bold text of body line three. The `treatment-c` variant shows it after `body-line-two-text`.
+        default: null
+      secondary-button-label:
+        type: Option<Text>
+        description: >
+          The text on the secondary button. If no text is present, there is no secondary button. The `default` variant
+          does not show the secondary button.
+        default: null
+      secondary-button-action:
+        type: Option<ActionName>
+        description: >
+          The action of the secondary button, which is resolved with the `actions` table. If no action is present, the
+          secondary button dismisses the message.
+        default: null
+      secondary-button-action-params:
+        type: Map<String, String>
+        description: >
+          A string map containing query parameters that will be appended to the URL of the secondary button action.
+        default: {}
   SettingsVpnMessageConfig:
     description: Formatting config & options for the VPN settings message.
     fields:
@@ -368,6 +430,15 @@ enums:
         description: A continuous onboarding card. Configure it with `onboarding-card-config`.
       onboarding-card-tou:
         description: A terms of service onboarding card. Configure it with `onboarding-card-tou-config`.
+      onboarding-card-marketing:
+        description: A marketing data onboarding card. Configure it with `onboarding-card-marketing-config`.
+  OnboardingCardMarketingVariant:
+    description: The variants of the marketing card.
+    variants:
+      default:
+        description: The default marketing card, with an opt-in checkbox.
+      treatment-c:
+        description: The Treatment C marketing card, with a secondary button.
   ControlMessageBehavior:
     description: An enum to influence what should be displayed when a control message is selected.
     variants:

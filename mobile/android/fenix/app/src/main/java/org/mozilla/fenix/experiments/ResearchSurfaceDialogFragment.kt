@@ -28,10 +28,13 @@ import org.mozilla.fenix.messaging.FenixMessageSurfaceId
 import org.mozilla.fenix.messaging.MessageController
 import org.mozilla.fenix.messaging.MessageFragmentFeature
 import org.mozilla.fenix.messaging.MessageFragmentFeature.Companion.getMessageIdFromArgs
+import org.mozilla.fenix.messaging.onMarketingDataLearnMoreClicked
+import org.mozilla.fenix.messaging.toMarketingDataPageState
 import org.mozilla.fenix.messaging.toOnboardingPageState
 import org.mozilla.fenix.messaging.toTermsOfServiceEventHandler
 import org.mozilla.fenix.messaging.toTermsOfServicePageState
 import org.mozilla.fenix.onboarding.continuous.CardContent
+import org.mozilla.fenix.onboarding.view.MarketingDataOnboardingPage
 import org.mozilla.fenix.onboarding.view.TermsOfServiceOnboardingPage
 import org.mozilla.fenix.theme.FirefoxTheme
 
@@ -65,6 +68,7 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
                 MessageContent.ONBOARDING_CARD -> R.style.OnboardingCardDialogStyle
                 MessageContent.DEFAULT,
                 MessageContent.ONBOARDING_CARD_TOU,
+                MessageContent.ONBOARDING_CARD_MARKETING,
                 null -> R.style.ResearchSurfaceDialogStyle
             }
         setStyle(STYLE_NO_TITLE, style)
@@ -119,6 +123,21 @@ class ResearchSurfaceDialogFragment : DialogFragment() {
                             FullscreenOnboardingPage { TermsOfServiceOnboardingPage(pageState, eventHandler) }
                         }
                     }
+
+                    MessageContent.ONBOARDING_CARD_MARKETING ->
+                        it.toMarketingDataPageState(messageController)?.let { pageState ->
+                            FullscreenOnboardingPage {
+                                MarketingDataOnboardingPage(
+                                    state = pageState,
+                                    onMarketingDataLearnMoreClick = {
+                                        it.onMarketingDataLearnMoreClicked(messageController)
+                                    },
+                                    onMarketingOptInToggle = {},
+                                    onMarketingDataContinueClick = { pageState.primaryButton.onClick() },
+                                    onMarketingDataSkipClick = { pageState.secondaryButton?.onClick?.invoke() },
+                                )
+                            }
+                        }
                 }
             }
         }
