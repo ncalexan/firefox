@@ -99,6 +99,105 @@ import:
         - channel: developer
           value:
             messages:
+              # TEST ONLY. DO NOT LAND. These messages display as continuous onboarding cards on the `survey` surface.
+              # This message displays as a full-screen research survey on the homescreen, for testing the survey surface.
+              research-survey-example:
+                text: nimbus_survey_message_text
+                button-label: preferences_take_survey
+                surface: survey
+                style: SURVEY
+                trigger-if-all:
+                  - ALWAYS
+                action: OPEN_URL
+                action-params:
+                  url: "https://www.mozilla.org/"
+
+              test-onboarding-card-sync:
+                title: nova_onboarding_sync_title
+                text: nova_onboarding_sync_subtitle
+                button-label: nova_onboarding_sync_button
+                surface: survey
+                content: onboarding-card
+                onboarding-card-config:
+                  image: nova_onboarding_sync
+                  secondary-button-label: nova_onboarding_continue_button
+                  secondary-button-action: OPEN_SETTINGS
+                action: TURN_ON_SYNC
+                style: PERSISTENT
+                trigger-if-all:
+                  - ALWAYS
+
+              test-onboarding-card-notifications:
+                title: nova_onboarding_notifications_title
+                text: nova_onboarding_notifications_subtitle
+                button-label: nova_onboarding_notifications_button
+                surface: survey
+                content: onboarding-card
+                onboarding-card-config:
+                  image: nova_onboarding_notifications
+                  secondary-button-label: nova_onboarding_negative_button
+                action: OPEN_SETTINGS_NOTIFICATIONS
+                style: PERSISTENT
+                trigger-if-all:
+                  - ALWAYS
+
+              test-onboarding-card-tou:
+                title: onboarding_welcome_to_firefox
+                text: nova_onboarding_tou_subtitle
+                button-label: nova_onboarding_continue_button
+                surface: survey
+                content: onboarding-card-tou
+                onboarding-card-tou-config:
+                  subheader-text: nova_onboarding_tou_subtitle
+                  line-one-text: nova_onboarding_tou_body_line_1
+                  line-one-link-text: nova_onboarding_tou_body_line_1_link_text
+                  line-one-link-action: OPEN_SETTINGS
+                  line-two-text: nova_onboarding_tou_body_line_2
+                  line-two-link-text: nova_onboarding_tou_body_line_2_link_text
+                  line-two-link-action: OPEN_SETTINGS_PRIVACY
+                  line-three-text: nova_onboarding_tou_body_line_3
+                  line-three-link-text: nova_onboarding_tou_body_line_3_link_text
+                action: VIEW_HOMESCREEN
+                style: PERSISTENT
+                trigger-if-all:
+                  - ALWAYS
+
+              test-onboarding-card-marketing-default:
+                title: nova_onboarding_marketing_title
+                text: nova_onboarding_marketing_body
+                button-label: nova_onboarding_continue_button
+                surface: survey
+                content: onboarding-card-marketing
+                onboarding-card-marketing-config:
+                  image: nova_onboarding_marketing
+                  body-line-one-text: nova_onboarding_marketing_body
+                  body-line-one-link-text: nova_onboarding_marketing_body_link_text
+                  body-line-one-link-action: OPEN_SETTINGS_PRIVACY
+                action: VIEW_HOMESCREEN
+                style: PERSISTENT
+                trigger-if-all:
+                  - ALWAYS
+
+              test-onboarding-card-marketing-treatment-c:
+                title: nova_onboarding_marketing_title
+                text: nova_onboarding_marketing_body_7
+                button-label: nova_onboarding_continue_button
+                surface: survey
+                content: onboarding-card-marketing
+                onboarding-card-marketing-config:
+                  image: nova_onboarding_marketing
+                  variant: treatment-c
+                  body-line-one-text: nova_onboarding_marketing_body_7
+                  body-line-one-link-text: nova_onboarding_marketing_body_link_text
+                  body-line-one-link-action: OPEN_SETTINGS_PRIVACY
+                  body-line-two-text: nova_onboarding_marketing_body_line_two
+                  body-line-three-text: nova_onboarding_marketing_body_line_three
+                  secondary-button-label: nova_onboarding_marketing_secondary_button_text
+                action: VIEW_HOMESCREEN
+                style: PERSISTENT
+                trigger-if-all:
+                  - ALWAYS
+
               microsurvey-printing-example:
                 title: microsurvey_prompt_printing_title
                 text: microsurvey_survey_printing_title
